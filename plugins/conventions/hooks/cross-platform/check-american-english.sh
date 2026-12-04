@@ -21,8 +21,16 @@
 # associative arrays. Deliberately null-device-free (closes fd 2 with 2>&-
 # rather than redirecting to the null device) to honor the no-null-redirect
 # convention this repo also ships.
+#
+# Line-level opt-out: a line containing the exact text "american-english: allow"
+# (in whatever comment syntax the file uses) is left out of the check, and only
+# that line. It is meant for spellings an outside API, protocol or file format
+# fixes, never for prose, comments or identifiers the author chose. Keep it in
+# step with the .ps1 runner.
 
 set -u
+
+MARKER='american-english: allow'
 
 # British -> American map (single space separated, one pair per line).
 # Generated from check-american-english.ps1 -- keep the two in sync.
@@ -385,6 +393,7 @@ case "$fp" in
 esac
 
 # --- collect the prose the tool is about to write ---------------------------
+fromraw=0
 if [ -n "$jqbin" ]; then
   text=$("$jqbin" -r '
     [ .tool_input.content?,
@@ -394,9 +403,13 @@ if [ -n "$jqbin" ]; then
     ] | map(select(. != null)) | join("\n")
   ' <<<"$raw" 2>&-)
   # If jq failed to parse, fall back to the raw blob rather than skipping.
-  [ -z "$text" ] && text="$raw"
+  if [ -z "$text" ]; then
+    text="$raw"
+    fromraw=1
+  fi
 else
   text="$raw"
+  fromraw=1
 fi
 
 [ -z "${text//[$' \t\n\r']/}" ] && exit 0
@@ -413,6 +426,24 @@ case "$htmllang" in
   ''|en|en-*|en_*) : ;;
   *) exit 0 ;;
 esac
+
+# --- leave out lines that carry the opt-out marker --------------------------
+# The raw JSON blob holds the content's line breaks as \n escapes and puts every
+# field on one physical line, so first rebuild the lines: break at each \n
+# escape and at each unescaped quote (the edge of a JSON string), so a marker in
+# one string cannot exempt a line of another. Escaped backslashes and quotes are
+# set aside first so they are not mistaken for either, and \r and \t escapes
+# become spaces so a word right after one still matches whole.
+if [ "$fromraw" = 1 ]; then
+  text=$(printf '%s\n' "$text" | awk '{
+    gsub(/\\\\/, "\001"); gsub(/\\"/, "\002")
+    gsub(/"/, "\n"); gsub(/\\n/, "\n"); gsub(/\\[rt]/, " ")
+    gsub(/[\001\002]/, " ")
+    print
+  }')
+fi
+text=$(printf '%s\n' "$text" | grep -vF -- "$MARKER")
+[ -z "${text//[$' \t\n\r']/}" ] && exit 0
 
 # --- build alternation of British words, find matches -----------------------
 british=$(printf '%s\n' "$WORDMAP" | awk 'NF{print $1}')
@@ -439,5 +470,7 @@ EOF
   echo
   echo "Convention: American English everywhere (see this repo's CLAUDE.md or your global convention)."
   echo "Replace the words listed above with their American forms and retry the operation."
+  echo "Only a spelling fixed by an outside API, protocol or file format may stay: end its line with a comment containing $MARKER (for example // $MARKER)."
+  echo "Never use the marker for prose, comments or identifiers you chose."
 } >&2
 exit 2

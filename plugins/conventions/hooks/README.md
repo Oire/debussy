@@ -71,6 +71,25 @@ The target path is read with `jq` when present and lifted from the raw JSON
 otherwise, so every skip above also works on machines without `jq` (Git Bash on
 Windows, typically). Windows backslash paths are normalized before matching.
 
+**The line opt-out.** Some spellings are not the author's to choose: a web API
+whose path segment, event type or OAuth scope is spelled the British way has to
+be called with exactly that string. A line that contains the exact text
+`american-english: allow` is left out of the check, in whatever comment syntax
+the file uses:
+
+```
+public const string Path = "/api/v1/...";  // american-english: allow
+scopes: read:...                           # american-english: allow
+<a href="/...">...</a>                     <!-- american-english: allow -->
+```
+
+Only that line is exempt; every other line of the same write is still checked,
+and the marker on one line does nothing for the next. The match is exact and
+case-sensitive, and there is deliberately no file- or directory-level
+equivalent. Use it for spellings an outside API, protocol or file format fixes,
+never for prose, comments or identifiers you chose. The block message says the
+same, so Claude learns about the marker at the moment it needs it.
+
 The PowerShell and Bash runners share **one** word map. The Bash version's map
 is generated from the `.ps1` so the two cannot silently drift — if you add a
 word, add it to the `.ps1` `$wordMap` and regenerate the `.sh` (see
@@ -83,8 +102,11 @@ map to avoid false positives.
 
 JSON parsing in the Bash runner uses `jq` when present (precise — scans only
 content fields) and falls back to scanning the raw stdin blob when `jq` is
-absent, so it degrades gracefully instead of failing open. It is portable to
-bash 3.2 (the system bash on macOS) and is itself null-device-free.
+absent, so it degrades gracefully instead of failing open. Without `jq` it
+rebuilds the content's lines from the payload's `\n` escapes and string
+boundaries before applying the line opt-out, so the marker exempts the same
+lines either way. It is portable to bash 3.2 (the system bash on macOS) and is
+itself null-device-free.
 
 > **Authoring gotcha (meta):** because this hook scans content, a document that
 > legitimately *quotes* a non-American spelling as an example (like this very

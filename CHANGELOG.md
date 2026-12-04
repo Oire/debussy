@@ -3,6 +3,33 @@
 All notable changes to this repo are recorded here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.17.0] - 2026-12-04
+
+Plugins: conventions 0.7.0.
+
+### Added
+- **A line opt-out for `check-american-english`.** Some spellings belong to
+  someone else: a web API whose path segment, event type or OAuth scope is
+  spelled the British way has to be called with exactly that string, and the
+  hook had no way to let it through. A line that contains the exact text
+  `american-english: allow`, in any comment syntax (`//`, `#`, `<!-- -->`), is
+  now left out of the check. Only that line: the rest of the write is still
+  checked, the marker does nothing for the next line, and there is no file- or
+  directory-level form. The block message names the marker and says it is for
+  spellings an outside API, protocol or file format fixes, never for prose,
+  comments or identifiers the author chose. Both runners, both of the Bash
+  runner's paths (with and without `jq`), and Edit, MultiEdit and NotebookEdit
+  alike; Edit and MultiEdit still check only the new text.
+- **tests:** `cases/american-english-lines.tsv`, 18 line opt-out cases shared by
+  both suites.
+
+### Fixed
+- **conventions:** without `jq`, the Bash runner of `check-american-english`
+  missed a flagged word at the start of any line but the first. It scanned the
+  raw payload, where a line break is the escape `\n`, so the word read as one
+  longer word with an `n` in front and never matched. The runner now rebuilds
+  the lines before scanning.
+
 ## [0.16.1] - 2026-10-24
 
 Plugins: planning 0.4.6, review 0.5.4.
