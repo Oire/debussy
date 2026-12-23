@@ -10,6 +10,7 @@ no dependencies beyond `bash`, PowerShell, and Python with PyYAML.
 bash tests/test-american-english.sh
 bash tests/test-git-guard.sh
 bash tests/test-statusline.sh
+bash tests/test-run-codex.sh
 python3 tests/validate-repo.py
 ```
 
@@ -34,6 +35,7 @@ that have bitten these hooks (native stderr arrives as an error record).
 | `test-git-guard.{sh,ps1}` | `check-git-guard`, both runners |
 | `test-no-null-redirect.ps1` | `check-no-null-redirect` (Windows-only, so no `.sh`) |
 | `test-statusline.{sh,ps1}` | `statusline/statusline.{sh,ps1}`, both scripts |
+| `test-run-codex.sh` | Every copy of `run-codex.sh`, against a stand-in `codex` (the script is Bash on every platform, so no `.ps1`) |
 | `validate-repo.py` | Manifests, component frontmatter, hook wiring, runner parity |
 | `cases/*.tsv` | Case tables shared by a script's two suites |
 

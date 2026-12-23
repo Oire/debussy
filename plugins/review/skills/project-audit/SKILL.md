@@ -163,17 +163,24 @@ Resolve `prompts/codex-audit.md` and substitute `DIFF_COMMAND`. Write
 its `## Prompt` section to `.claude/project-audit/codex-prompt.txt` with the
 Write tool. The prompt contains backticks, so it must never pass through the
 shell as text: not inline in the command, not through `echo` or an unquoted
-heredoc. Then run it in the background (`run_in_background: true`; you are
-notified when it finishes):
+heredoc. Whatever the resolved prompt says, make this the file's last line,
+after anything else you add, so that a prompt cut short on its way shows in the
+answer:
+`After everything else, end your answer with a line that says only: END OF PROMPT REACHED`.
+Then run it in the background (`run_in_background: true`; you are notified when
+it finishes):
 
 ```
 bash ${CLAUDE_PLUGIN_ROOT}/skills/project-audit/scripts/run-codex.sh .claude/project-audit/codex-prompt.txt
 ```
 
-A non-zero exit, empty output, or output with neither `NO ISSUES FOUND` nor a
-single critical, major, or minor tag means Codex failed, not that the code is
-clean. Say "Codex review failed", quote its first line of output, and ask
-whether to continue with Nigel alone.
+A non-zero exit, empty output, output without the line `END OF PROMPT REACHED`,
+or output with neither `NO ISSUES FOUND` nor a single critical, major, or minor
+tag means Codex failed, not that the code is clean. Without that line Codex may
+have reviewed something other than what you asked for. Codex prints the prompt
+back before it answers; look for both markers in the answer, not in that copy.
+Say "Codex review failed", quote its first line of output, and ask whether to
+continue with Nigel alone.
 
 Codex's findings get the same skeptic treatment as Nigel's before you see
 them. Parse each finding line into `{ id, file, line, severity, description }`,
