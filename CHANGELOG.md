@@ -3,6 +3,26 @@
 All notable changes to this repo are recorded here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.16.2] - 2026-12-23
+
+Plugins: planning 0.4.7, review 0.5.5.
+
+### Fixed
+- **On Windows, Codex saw only the first line of its prompt.** `run-codex.sh`
+  in plan-exec and project-audit passed the prompt as an argument. Where the way
+  to `codex` leads through a batch file, as it does with Volta, `cmd.exe` drops
+  everything after the first line break, so Codex reviewed something other than
+  what it was asked to, or said that the request was incomplete, and still
+  exited with 0. The prompt now goes to Codex on standard input, on every
+  platform.
+- **A prompt that was cut short no longer passes for a review.** Both skills end
+  the prompt by asking for a closing line, `END OF PROMPT REACHED`, and an
+  answer without it counts as a failed review.
+
+### Added
+- `tests/test-run-codex.sh` runs every copy of `run-codex.sh` against a
+  stand-in `codex` that records its arguments and standard input.
+
 ## [0.16.1] - 2026-10-24
 
 Plugins: planning 0.4.6, review 0.5.4.

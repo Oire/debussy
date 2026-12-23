@@ -91,10 +91,10 @@ If the Workflow tool is not available, do the same by hand: spawn the lens revie
 
 Skip this if `command -v codex` finds nothing, and say so. Otherwise, loop up to three rounds:
 1. Record `git rev-parse HEAD`.
-2. Write the resolved `prompts/codex-review.md` prompt to `.claude/exec-plan/codex-prompt.txt` with the Write tool. The prompt contains backticks, so it must never pass through the shell as text: not inline in the command, not through `echo` or an unquoted heredoc.
+2. Write the resolved `prompts/codex-review.md` prompt to `.claude/exec-plan/codex-prompt.txt` with the Write tool. The prompt contains backticks, so it must never pass through the shell as text: not inline in the command, not through `echo` or an unquoted heredoc. Whatever the resolved prompt says, make this the file's last line, so that a prompt cut short on its way shows in the answer: `After everything else, end your answer with a line that says only: END OF PROMPT REACHED`
 3. Run `bash ${CLAUDE_PLUGIN_ROOT}/skills/plan-exec/scripts/run-codex.sh .claude/exec-plan/codex-prompt.txt` in the background. You are notified when it finishes, so do not poll.
 4. Read the result. Only one outcome counts as clean: `NO ISSUES FOUND` with no critical or major finding next to it. Report the others as follows:
-   - A non-zero exit, empty output, or output with neither that marker nor a single critical, major, or minor tag means the reviewer failed, not that the code is clean. Say "Codex review failed", quote its first line of output, and move on to the final re-check.
+   - A non-zero exit, empty output, output without the line `END OF PROMPT REACHED`, or output with neither `NO ISSUES FOUND` nor a single critical, major, or minor tag means the reviewer failed, not that the code is clean. Without that line Codex may have reviewed something other than what you asked for. Codex prints the prompt back before it answers; look for both markers in the answer, not in that copy. Say "Codex review failed", quote its first line of output, and move on to the final re-check.
    - Findings go to the user as a short list. Spawn a fixer with them as `FINDINGS_LIST`, show its report, and run step 7 of Tasks.
 5. Loop only while a round reports a critical or major finding. A round with minor findings only gets its fixes and ends the loop.
 
