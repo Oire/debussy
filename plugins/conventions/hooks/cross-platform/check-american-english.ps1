@@ -21,8 +21,16 @@
 # Implementation note: PowerShell instead of bash because Git Bash on this
 # machine has no jq. PowerShell ships native JSON parsing and is fine for
 # a Windows-only project. Forced -NonInteractive via Claude's hook runner.
+#
+# Line-level opt-out: a line containing the exact text "american-english: allow"
+# (in whatever comment syntax the file uses) is left out of the check, and only
+# that line. It is meant for spellings an outside API, protocol or file format
+# fixes, never for prose, comments or identifiers the author chose. Keep it in
+# step with the .sh runner.
 
 $ErrorActionPreference = 'Stop'
+
+$marker = 'american-english: allow'
 
 # Explicit British -> American map. Word-boundary, case-insensitive matching.
 # Prefer adding common forms (singular + plural + -ed + -ing) when adding a
@@ -386,6 +394,14 @@ if ($htmlLangMatch.Success) {
     }
 }
 
+# Leave out lines that carry the opt-out marker; every other line is still
+# checked. The match is exact and case-sensitive, like the .sh runner's.
+$keptLines = [Regex]::Split($newText, '\r?\n') | Where-Object { -not $_.Contains($marker) }
+$newText = [string]::Join("`n", @($keptLines))
+if ([string]::IsNullOrWhiteSpace($newText)) {
+    exit 0
+}
+
 # Build a single word-boundary alternation regex from the map's keys, then
 # extract distinct matches preserving case-insensitivity.
 $britishWords = @($wordMap.Keys)
@@ -418,6 +434,8 @@ foreach ($hit in $hits) {
 $lines.Add("")
 $lines.Add("Convention: American English everywhere (comments, docs, identifiers).")
 $lines.Add("Replace the words listed above with their American forms and retry the operation.")
+$lines.Add("Only a spelling fixed by an outside API, protocol or file format may stay: end its line with a comment containing $marker (for example // $marker).")
+$lines.Add("Never use the marker for prose, comments or identifiers you chose.")
 
 [Console]::Error.WriteLine([string]::Join("`n", $lines))
 exit 2

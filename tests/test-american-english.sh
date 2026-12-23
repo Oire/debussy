@@ -90,6 +90,40 @@ if [ "$path_cases" -lt "$MIN_PATH_CASES" ]; then
     exit 1
 fi
 
+# --- line opt-out marker ----------------------------------------------------
+# Cases live in tests/cases/american-english-lines.tsv, shared with the
+# PowerShell suite. The content column is already a JSON string body; {word}
+# becomes the flagged word and {next} starts the next MultiEdit edit.
+run_hook "$(payload /proj/src/Api.cs)"
+assert_contains "block message names the opt-out marker" "american-english: allow"
+
+LINE_CASES="$SCRIPT_DIR/cases/american-english-lines.tsv"
+MIN_LINE_CASES=15
+line_cases=0
+
+if [ ! -f "$LINE_CASES" ]; then
+    echo "missing case table: $LINE_CASES" >&2
+    exit 1
+fi
+
+while IFS=$'\t' read -r expect field content label <&3 || [ -n "${expect:-}" ]; do
+    case "$expect" in '#'* | '') continue ;; esac
+    line_cases=$((line_cases + 1))
+    content=$(printf '%s' "$content" \
+        | sed -e "s/{word}/$BAD/g" -e 's/{next}/"},{"new_string":"/g')
+    if [ "$field" = edits ]; then
+        run_hook "{\"tool_input\":{\"edits\":[{\"new_string\":\"$content\"}]}}"
+    else
+        run_hook "{\"tool_input\":{\"$field\":\"$content\"}}"
+    fi
+    assert_exit "$label" "$expect"
+done 3<"$LINE_CASES"
+
+if [ "$line_cases" -lt "$MIN_LINE_CASES" ]; then
+    echo "only $line_cases line cases read from $LINE_CASES -- the table or its reader is broken"
+    exit 1
+fi
+
 echo ""
 echo "================================="
 echo "results: $passed passed, $failed failed"

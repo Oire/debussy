@@ -154,7 +154,44 @@ if ($pathCases -lt 10) {
 }
 
 Write-Host ''
+Write-Host '-- line opt-out marker (shared table)'
+# The content column is already a JSON string body; {word} becomes the flagged
+# word and {next} starts the next MultiEdit edit.
+Invoke-Hook (New-Payload 'content' "the $word of it")
+Assert-Contains 'block message names the opt-out marker' 'american-english: allow'
+
+$lineTable = Join-Path $here 'cases/american-english-lines.tsv'
+if (-not (Test-Path -LiteralPath $lineTable)) { Write-Error "missing case table: $lineTable"; exit 1 }
+$lineCases = 0
+foreach ($line in Get-Content -LiteralPath $lineTable -Encoding UTF8) {
+    if ($line -like '#*' -or $line.Trim() -eq '') { continue }
+    $fields = $line -split "`t"
+    if ($fields.Count -lt 4) {
+        Add-Fail "malformed table row: $line"
+        continue
+    }
+    $expect = [int]$fields[0]
+    $field = $fields[1]
+    $content = $fields[2].Replace('{word}', $word).Replace('{next}', '"},{"new_string":"')
+    $label = $fields[3]
+    $lineCases++
+
+    if ($field -eq 'edits') {
+        $payload = '{"tool_input":{"edits":[{"new_string":"' + $content + '"}]}}'
+    } else {
+        $payload = '{"tool_input":{"' + $field + '":"' + $content + '"}}'
+    }
+    Invoke-Hook $payload
+    Assert-Exit $label $expect
+}
+
+if ($lineCases -lt 15) {
+    Write-Host "only $lineCases line cases read from $lineTable -- the table or its reader is broken"
+    exit 1
+}
+
+Write-Host ''
 Write-Host '=================================================================='
-Write-Host "results: $passed passed, $failed failed ($pathCases path cases)"
+Write-Host "results: $passed passed, $failed failed ($pathCases path cases, $lineCases line cases)"
 if ($failed -gt 0) { exit 1 }
 exit 0

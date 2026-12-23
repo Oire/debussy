@@ -7,7 +7,9 @@ opt-in: enable this plugin only if you want them.
 ## What it enforces
 
 - **`check-american-english`** (cross-platform) — blocks writes containing
-  non-American spellings, naming each word and its American replacement.
+  non-American spellings, naming each word and its American replacement. A
+  line containing `american-english: allow` (in a comment) is left out, for
+  spellings an outside API, protocol or file format fixes.
 - **`check-git-guard`** (cross-platform) — blocks git writes that destroy work:
   bare force/deleting/mirroring `push`, `reset --hard`, `restore`, destructive
   `checkout`, `clean -f`, bulk staging (`add -A`, `commit -a`), `git mv`/`git

@@ -1,0 +1,40 @@
+# Line opt-out cases for check-american-english, read by BOTH runners' test
+# suites (tests/test-american-english.sh and .ps1). A line containing the exact
+# text "american-english: allow" is left out of the check; every other line of
+# the same content is still checked.
+#
+# Tab-separated, four columns:
+#   expect  exit code the hook must return (0 = allowed, 2 = blocked)
+#   field   where the content goes in the payload: content (Write), new_string
+#           (Edit), new_source (NotebookEdit), or edits (MultiEdit, one edit
+#           per {next}-separated piece)
+#   content the body of a JSON string, written as it appears in the payload:
+#           \n is a line break, \r a carriage return, \" a quote. {word} is
+#           replaced by a flagged word pulled from the runner's word map at
+#           run time, so neither this table nor the suites trip the very hook
+#           they test.
+#   label   what the case is called in the output
+#
+# Every row must hold with and without jq: the Bash runner without jq scans
+# the raw payload, and has to rebuild the lines from the \n escapes itself.
+#
+# Lines starting with # are comments.
+
+0	content	public const string Path = \"{word}\"; // american-english: allow	marked line with a flagged word passes
+0	content	scopes: read:{word} # american-english: allow	hash comment marker works
+0	content	<a href=\"/{word}\">x</a> <!-- american-english: allow -->	html comment marker works
+0	content	one\n{word} // american-english: allow\nthree	marked line among clean lines passes
+2	content	a = \"{word}\"; // american-english: allow\nb = \"{word}\";	unmarked line in the same content still blocks
+2	content	// american-english: allow\n{word}	marker does not exempt the next line
+2	content	{word}\n// american-english: allow	marker does not exempt the line before
+2	content	{word} // American-English: Allow	marker is case-sensitive
+2	content	{word} // american-english allow	marker must be exact
+0	content	{word} // american-english: allow\r\nclean	marked line passes with CRLF endings
+2	content	clean // american-english: allow\r\n{word}	CRLF does not join the next line to the marked one
+2	content	clean\n{word} here	word at the start of a line is caught
+0	new_string	x = \"{word}\"; // american-english: allow	Edit new_string honors the marker
+2	new_string	x = \"{word}\"; // american-english: allow\ny = \"{word}\";	Edit new_string still checks unmarked lines
+0	new_source	print(\"{word}\")  # american-english: allow	NotebookEdit new_source honors the marker
+0	edits	clean{next}x = \"{word}\"; // american-english: allow	MultiEdit marked edit passes
+2	edits	{word}{next}// american-english: allow	marker in one edit does not exempt another
+2	edits	x = \"{word}\"{next}y // american-english: allow	marker in a later edit does not exempt an earlier one

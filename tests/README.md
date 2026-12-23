@@ -61,7 +61,9 @@ need a real JSON parse, which the Bash runner only has when `jq` is installed.
 The suites for `check-american-english` never write a flagged word literally —
 they pull one out of the runner's own word map at run time, or assemble it from
 fragments. A file containing the literal word would trip the very hook it
-tests. Same reason `cases/american-english-paths.tsv` holds only paths.
+tests. Same reason `cases/american-english-paths.tsv` holds only paths, and
+`cases/american-english-lines.tsv`, the line opt-out cases, writes `{word}`
+where each suite puts the flagged word.
 
 ## What CI adds
 
