@@ -9,6 +9,11 @@
 # substitutions before codex saw it. write the file with the Write tool, not
 # echo or an unquoted heredoc, which expand them at write time.
 #
+# codex gets the file on stdin, never as an argument: on Windows the way to
+# codex can lead through a batch file (it does with Volta), and cmd.exe drops
+# everything after an argument's first line break. codex then answers the first
+# line alone and still exits with 0.
+#
 # environment:
 #   CODEX_MODEL         model to use (default: whatever codex picks from its
 #                       config.toml, else its own default)
@@ -23,7 +28,6 @@ if [ -z "$prompt_file" ] || [ ! -s "$prompt_file" ]; then
     echo "error: usage: run-codex.sh <prompt-file> (the file must exist and not be empty)" >&2
     exit 1
 fi
-prompt=$(cat "$prompt_file")
 
 args=(exec --sandbox read-only)
 if [ "${CODEX_NO_OVERRIDES:-}" != 1 ]; then
@@ -40,9 +44,8 @@ if [ "${CODEX_NO_OVERRIDES:-}" != 1 ]; then
     )
 fi
 
-# codex exec reads stdin even when given a prompt argument, so an inherited
-# pipe that never closes (a background task, CI) would block it forever. the
-# here-string hands it an empty line and EOF; it is portable to Git Bash on
-# Windows, where the null device is spelled differently. exec replaces this
-# shell, so stopping the task stops codex itself.
-exec codex "${args[@]}" "$prompt" <<< ""
+# "-" makes codex read the whole prompt from stdin. the redirection also keeps
+# it off the inherited stdin, a pipe that may never close (a background task,
+# CI) and would block it forever; a file always ends. exec replaces this shell,
+# so stopping the task stops codex itself.
+exec codex "${args[@]}" - < "$prompt_file"
