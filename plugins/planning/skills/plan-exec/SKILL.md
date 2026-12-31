@@ -6,7 +6,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(bash:*), Bash(git status:*), 
 
 # plan-exec
 
-Carry out a plan written by `/planning:plan-make`: each task in a fresh subagent, then a review, then a pull request. Plans live in `docs/plans/<number>-<name>.md` (`001-add-login.md`, `1234-fix-retry.md`).
+Carry out a plan written by `/planning:plan-make`: each task in a fresh subagent, then a review, then a pull request. Plans live in `docs/plans/<number>-<name>.md` (`001-add-login.md`, `1234-fix-retry.md`), or `.om` for a plan in OireMark.
 
 The run is done when:
 - every Task section in the plan is checked off
@@ -30,12 +30,12 @@ Keep going without asking between tasks, between review rounds, when a finding i
 
 ## Setup
 
-Arguments: `$ARGUMENTS` is the plan path. Without it, list `docs/plans/*.md` (not `completed/`): use the only one, or ask which.
+Arguments: `$ARGUMENTS` is the plan path. Without it, list `docs/plans/*.md` and `docs/plans/*.om` (not `completed/`): use the only one, or ask which.
 
-1. Read the plan and count its `### Task N:` (or `### Iteration N:`) sections.
+1. Read the plan and count its `### Task N:` (or `### Iteration N:`) sections. An `.om` plan is written in OireMark: read `${CLAUDE_PLUGIN_ROOT}/skills/plan-exec/references/plan-formats.md` first. Its tasks are `h3. Task N:` headings and its open items `* [ ]`, and they count here and below exactly like the Markdown forms.
 2. Read `${CLAUDE_PLUGIN_ROOT}/skills/plan-exec/references/settings.md` and `git.md` beside it, and resolve the settings: git mode, base branch, attribution.
 3. Load custom rules: `bash ${CLAUDE_PLUGIN_ROOT}/skills/plan-exec/scripts/resolve-rules.sh planning-rules.md ${CLAUDE_PLUGIN_DATA}`. Non-empty output becomes `USER_RULES` as "ADDITIONAL CUSTOM RULES:" followed by the content; otherwise `USER_RULES` is empty. See `references/custom-rules.md`.
-4. Branch. The plan's branch is its file name without `.md` and without the leading number (`001-add-login.md` becomes `add-login`). `/planning:plan-make` normally created it already.
+4. Branch. The plan's branch is its file name without the extension and without the leading number (`001-add-login.md` becomes `add-login`). `/planning:plan-make` normally created it already.
    - On that branch: carry on. This covers a fresh start and a resumed run alike.
    - On the base branch: cut the plan's branch as `git.md` describes. If the plan file itself is uncommitted, it comes along; commit it first as "Add plan: <title>".
    - On any other branch: ask whether to stack the plan on it or cut the plan's branch from the base.

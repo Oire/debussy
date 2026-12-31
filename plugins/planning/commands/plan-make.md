@@ -6,7 +6,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion, Agent, Skil
 
 # Implementation plan
 
-Write an implementation plan to `docs/plans/<number>-<name>.md`, on a fresh branch, ready for `/planning:plan-exec`. The number is the issue number if the request names one; otherwise the next free three-digit number in `docs/plans/` (`001`, `042`). The name is short, lowercase, and hyphenated.
+Write an implementation plan to `docs/plans/<number>-<name>.md` (`.om` for a plan in OireMark), on a fresh branch, ready for `/planning:plan-exec`. The number is the issue number if the request names one; otherwise the next free three-digit number in `docs/plans/` (`001`, `042`). The name is short, lowercase, and hyphenated.
 
 The plan is done when it:
 - says what finished looks like
@@ -33,6 +33,8 @@ When more than one approach is reasonable, give two or three with their trade-of
 Read `${CLAUDE_PLUGIN_ROOT}/skills/plan-exec/references/settings.md` and `git.md` beside it, and resolve the settings. Unless the git mode is `none`, start the plan on a new branch cut from the up-to-date base branch, named after the plan without its number (`001-add-login.md` goes on `add-login`). If you are already on a branch other than the base, ask whether to stack the plan on it or start from the base.
 
 ## 4. Write the plan
+
+Write it in the format the `planFormat` setting names, unless the user asks for the other one. For `oiremark`, read `${CLAUDE_PLUGIN_ROOT}/skills/plan-exec/references/plan-formats.md`: it has the OireMark template and the rules for writing it, and the explanations below apply to both formats.
 
 Use this structure. `/planning:plan-exec` relies on the `### Task N:` headings and `[ ]` checkboxes, and its subagents read Overview, Done when, Validation commands, and Development approach.
 
@@ -100,6 +102,6 @@ Size each task as one logical unit (a function, an endpoint, a component), usual
 Unless the git mode is `none`, commit the plan on its branch as "Add plan: <title>". Do not push yet; plan-exec pushes when the work is done. Then tell the user the plan path and branch, and ask what's next:
 
 - **Auto review**: run the `planning:plan-review` agent on the plan, apply the fixes the user agrees with, commit them, and ask again.
-- **Manual review**: hand the plan over as `${CLAUDE_PLUGIN_ROOT}/skills/plan-exec/references/manual-review.md` describes, which opens it in PlanCake when that is installed. The user leaves notes with their note markers, in PlanCake or their editor. When they say they are done ("done", "go", "continue"), work through every note and edit as that file describes, stopping to ask at the slightest doubt. Then raise anything in the plan that no longer fits together, commit, and ask again.
+- **Manual review**: hand the plan over as `${CLAUDE_PLUGIN_ROOT}/skills/plan-exec/references/manual-review.md` describes, which opens it in PlanCake when that is installed. The user leaves notes with their note markers, in PlanCake or their editor. For an OireMark plan, `plan-formats.md` says what is different: PlanCake cannot show it. When they say they are done ("done", "go", "continue"), work through every note and edit as that file describes, stopping to ask at the slightest doubt. Then raise anything in the plan that no longer fits together, commit, and ask again.
 - **Start implementation**: invoke the `planning:plan-exec` skill with the plan path.
 - **Done**: stop here.

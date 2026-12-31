@@ -1,13 +1,16 @@
 # planning (plugin)
 
 The idea-to-execution pipeline, as one cohesive plugin. These tools chain and
-share the `docs/plans/<number>-<task>.md` convention:
+share the `docs/plans/<number>-<task>.md` convention (`.om` for a plan written
+in [OireMark](https://github.com/OireMark/om-spec)):
 
 1. **`brainstorm`** (skill) — collaborative, one-question-at-a-time conversation
    that turns a rough idea into a validated design.
 2. **`plan-make`** (command) — writes a structured implementation plan to
    `docs/plans/`, with a "Done when" finish line and the project's validation
    commands, on a new branch cut from the up-to-date base branch, and commits it.
+   Plans are in Markdown unless `planFormat` in `.claude/debussy.json` is
+   `oiremark`; the other tools take both formats.
 3. **`plan-review`** (agent) — read-only review of a plan for completeness,
    correctness, over-engineering, and convention adherence before any code.
 4. **`plan-exec`** (skill) — executes the plan task by task, each in an isolated

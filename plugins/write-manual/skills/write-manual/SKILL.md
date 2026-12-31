@@ -85,7 +85,7 @@ No agents needed — the orchestrator does this directly.
    - Which languages already exist (subdirectories like `en/`, `fr/`, `de/`)
    - Whether a shared CSS file exists
    - Where the logo file is
-5. **Find plan files**: glob for `docs/plans/**/*.md`. Read completed plans (in `completed/` subdirectory) and any active plans with all checkboxes ticked. These describe implemented features.
+5. **Find plan files**: glob for `docs/plans/**/*.md` and `docs/plans/**/*.om`. Read completed plans (in `completed/` subdirectory) and any active plans with all checkboxes ticked. These describe implemented features.
 6. **Find source directories**: identify where UI code, config, services, and localization files live from the project structure in CLAUDE.md.
 7. **Find glossary files**: check `HELP_DIR/glossaries/` and `USER_GLOSSARIES` for `base.json` and any `<lang>.json` files. A missing base glossary is created after Step 4; missing language glossaries grow from the terms translators flag, or start from the user's.
 8. **Branch** per the Git section above.

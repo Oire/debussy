@@ -108,6 +108,7 @@ you review a file by hand, create `.claude/debussy.json` in a project, or
   "git": "pr",
   "baseBranch": "",
   "aiAttribution": false,
+  "planFormat": "markdown",
   "noteMarkers": ["[usernote]...[/usernote]", "!USERNOTE!"],
   "openInPlanCake": true
 }
@@ -122,6 +123,9 @@ you review a file by hand, create `.claude/debussy.json` in a project, or
 - `aiAttribution`: `false` (the default) keeps AI, Claude, co-author trailers,
   and session links out of branch names, commits, and pull requests.
 
+- `planFormat`: the format `/planning:plan-make` writes plans in, `markdown` (the
+  default) or `oiremark` for [OireMark](https://github.com/OireMark/om-spec).
+  `/planning:plan-exec` carries out both.
 - `noteMarkers`: how you leave notes in a plan or manual you are reviewing by
   hand. An entry is a single token (`!USERNOTE!`, `@@`, `%%%`), where the note
   runs to the end of the line, or an opening and closing pair written with
