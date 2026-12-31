@@ -156,8 +156,9 @@ committing verified work. Stop and ask when:
 from the base branch and commits it) → `plan-review` (agent, vets it read-only)
 → `plan-exec` (skill, executes it task by task with a commit per task, reviews
 the result, and opens a pull request). All in the `planning` plugin, sharing
-the `docs/plans/<number>-<task>.md` scheme. `brainstorm` is the design step
-that precedes them.
+the `docs/plans/<number>-<task>.md` scheme. A plan may also be in OireMark
+(`.om`); `skills/plan-exec/references/plan-formats.md` maps the two notations.
+`brainstorm` is the design step that precedes them.
 
 ## Git
 

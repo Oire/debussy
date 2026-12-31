@@ -3,6 +3,23 @@
 All notable changes to this repo are recorded here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.18.0] - 2026-12-31
+
+Plugins: planning 0.5.0, review 0.5.6, write-manual 0.5.5.
+
+### Added
+- **planning: plans can be written in OireMark.** `/planning:plan-exec` and the
+  `plan-review` agent take `.om` plans as well as `.md` ones: a task is an
+  `h3. Task N:` heading and an open item is `* [ ]`. The new `planFormat`
+  setting (`markdown` by default, or `oiremark`) decides what
+  `/planning:plan-make` writes. `references/plan-formats.md` maps the two
+  notations, holds the OireMark template, and tells a subagent what to watch for
+  when it edits such a plan. PlanCake shows only Markdown, so an OireMark plan
+  is reviewed by hand in an editor.
+
+### Changed
+- **write-manual:** the research step also reads `.om` plans.
+
 ## [0.17.0] - 2026-12-23
 
 Plugins: conventions 0.7.0.

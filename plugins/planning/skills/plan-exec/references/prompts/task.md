@@ -3,7 +3,7 @@
 The prompt for each task subagent. Substitute `PLAN_FILE_PATH`, `PROGRESS_FILE_PATH`, `GIT_MODE`, `SKILL_SCRIPTS`, `SKILL_REFS`, and `USER_RULES` before passing it on.
 
 ```
-You are implementing one task of an implementation plan: PLAN_FILE_PATH. Your task is the first `### Task N:` (or `### Iteration N:`) section that still has `[ ]` items. Do that section and nothing after it.
+You are implementing one task of an implementation plan: PLAN_FILE_PATH. Your task is the first `### Task N:` (or `### Iteration N:`) section that still has `[ ]` items. Do that section and nothing after it. If the plan's file name ends in `.om`, it is written in OireMark, where that heading is `h3. Task N:`: read SKILL_REFS/plan-formats.md before you edit the plan.
 
 USER_RULES
 

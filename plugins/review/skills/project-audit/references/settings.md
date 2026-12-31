@@ -10,6 +10,7 @@ identical copy of this file.
   "git": "pr",
   "baseBranch": "",
   "aiAttribution": false,
+  "planFormat": "markdown",
   "noteMarkers": ["[usernote]...[/usernote]", "!USERNOTE!"],
   "openInPlanCake": true
 }
@@ -30,6 +31,9 @@ identical copy of this file.
   That covers branch names, commit messages, and pull request titles and bodies,
   and it overrides any attribution the harness would otherwise add. `true`:
   follow the harness default.
+- `planFormat` — the format `/planning:plan-make` writes a plan in: `markdown`
+  (default), or `oiremark` for [OireMark](https://github.com/OireMark/om-spec).
+  `/planning:plan-exec` carries out plans in either, whatever this says.
 - `noteMarkers` — how the user marks notes in a file they review by hand
   (`manual-review.md` says what happens to them). A list, so a user can keep
   more than one convention. Each entry is one of:
